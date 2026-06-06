@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School CW &amp; HW Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0a2540;--navy2:#1a3a5c;--blue:#2d7dd2;--blue-lt:#e8f2fc;--blue-dk:#0c447c;
+  --green:#1d9e75;--green-lt:#e1f5ee;--green-dk:#085041;
+  --amber:#e9a800;--amber-lt:#faeeda;--amber-dk:#633806;
+  --red:#e24b4a;--red-lt:#fcebeb;--red-dk:#791f1f;
+  --gray:#f4f7fb;--gray2:#e8edf4;--gray3:#c8d4e3;--gray4:#8aa0b8;--gray5:#4a6080;
+  --text:#0a2540;--text2:#4a6080;--text3:#8aa0b8;
+  --border:rgba(10,37,64,0.1);--border2:rgba(10,37,64,0.18);
+  --radius:10px;--radius-lg:14px;
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--gray);color:var(--text);font-size:14px}
+.app{display:flex;flex-direction:column;min-height:100vh}
+
+/* TOPBAR */
+.topbar{background:var(--navy);padding:0 16px;height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.topbar-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:36px;height:36px;min-width:36px;background:rgba(255,255,255,0.1);border-radius:9px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.15);font-size:18px}
+.t1{font-family:'DM Serif Display',serif;font-size:15px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{font-size:10px;color:rgba(255,255,255,0.45);letter-spacing:0.06em;text-transform:uppercase}
+.topbar-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.role-btn{padding:5px 12px;border-radius:100px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid transparent;transition:all .18s;display:flex;align-items:center;gap:4px;font-family:inherit;background:none;white-space:nowrap}
+.role-btn.hod{color:#90c4f5;border-color:rgba(45,125,210,.3);background:rgba(45,125,210,.2)}
+.role-btn.hod.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.role-btn.hm{color:#5fcfaa;border-color:rgba(29,158,117,.25);background:rgba(29,158,117,.15)}
+.role-btn.hm.active{background:var(--green);color:#fff;border-color:var(--green)}
+.rdot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+
+/* SUBNAV */
+.subnav{background:var(--navy2);padding:0 12px;height:42px;display:flex;align-items:center;gap:2px;overflow-x:auto;flex-shrink:0}
+.subnav::-webkit-scrollbar{height:3px}
+.subnav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:2px}
+.snav-btn{padding:5px 10px;border-radius:6px;font-size:12px;color:rgba(255,255,255,.55);cursor:pointer;white-space:nowrap;border:1px solid transparent;transition:all .15s;font-family:inherit;background:none}
+.snav-btn:hover{color:rgba(255,255,255,.85);background:rgba(255,255,255,.07)}
+.snav-btn.active{background:rgba(255,255,255,.13);color:#fff;border-color:rgba(255,255,255,.2);font-weight:500}
+.snav-sep{width:1px;height:16px;background:rgba(255,255,255,.15);margin:0 4px;flex-shrink:0;align-self:center}
+.snav-grp{font-size:9px;color:rgba(255,255,255,.28);text-transform:uppercase;letter-spacing:.07em;margin-right:1px;white-space:nowrap;flex-shrink:0}
+
+/* MAIN */
+.main{flex:1;padding:16px;overflow-y:auto}
+
+/* CONFIG BANNER */
+.config-banner{background:#fffbe6;border:1px solid #f0d060;border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:16px;display:flex;align-items:flex-start;gap:12px;font-size:13px}
+.config-banner .cb-icon{font-size:20px;flex-shrink:0}
+.config-banner b{display:block;margin-bottom:4px;color:var(--amber-dk)}
+.config-banner p{color:var(--text2);line-height:1.6;font-size:12px}
+.config-banner input{margin-top:8px;width:100%;padding:7px 10px;border:1px solid #e0c040;border-radius:7px;font-size:12px;font-family:inherit;color:var(--text);background:#fff}
+.config-banner input:focus{outline:none;border-color:var(--amber)}
+.config-banner button{margin-top:8px;padding:6px 16px;background:var(--amber);color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit}
+
+/* SYNC BAR */
+.sync-bar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:14px;font-size:12px;color:var(--text2);flex-wrap:wrap}
+.sync-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-ok{background:var(--green)}.dot-err{background:var(--red)}.dot-loading{background:var(--amber);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.sync-btn{margin-left:auto;padding:4px 12px;border-radius:7px;border:1px solid var(--border2);background:#fff;font-size:11px;font-family:inherit;color:var(--text2);cursor:pointer;transition:background .15s;white-space:nowrap}
+.sync-btn:hover{background:var(--gray2)}
+
+/* STATUS BAR */
+.status-bar{display:flex;align-items:center;gap:5px;padding:8px 14px;background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:14px;flex-wrap:wrap;font-size:11px}
+.spill{padding:2px 8px;border-radius:100px;font-size:11px;font-weight:500}
+.sp-d{background:var(--blue-lt);color:var(--blue-dk)}
+.sp-s{background:var(--green-lt);color:var(--green-dk)}
+.sp-a{background:var(--amber-lt);color:var(--amber-dk)}
+.sp-b{background:#fff3cd;color:#856404}
+.sp-f{background:var(--red-lt);color:var(--red-dk)}
+
+/* PAGE HEADER */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.pt{font-family:'DM Serif Display',serif;font-size:19px;color:var(--text)}
+.ps{font-size:12px;color:var(--text3);margin-top:2px}
+
+/* TRACKER CARD */
+.tc{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:16px}
+.ch{padding:10px 14px;background:var(--navy);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.ch-l .cc{font-size:13px;font-weight:500;color:#fff}
+.ch-l .cd{font-size:10px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.06em}
+.ch-r{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.wlbl{font-size:12px;color:rgba(255,255,255,.5)}
+.wsel{padding:5px 8px;border-radius:7px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font-size:12px;font-family:inherit;cursor:pointer}
+.wsel option{background:var(--navy);color:#fff}
+.save-btn{padding:5px 14px;background:var(--green);color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;transition:opacity .15s;display:flex;align-items:center;gap:5px}
+.save-btn:hover{opacity:.85}
+.save-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* TABLE */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.trk{width:100%;border-collapse:collapse;font-size:12px}
+table.trk th{padding:6px 7px;text-align:center;background:var(--gray);color:var(--text2);font-weight:500;border-bottom:1px solid var(--border);border-right:1px solid var(--border);white-space:nowrap;font-size:11px}
+table.trk th.tl{text-align:left}
+table.trk td{padding:5px 6px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);vertical-align:middle}
+table.trk tr:last-child td{border-bottom:none}
+table.trk tr:hover td{background:rgba(44,125,210,.025)}
+table.trk td.c{text-align:center}
+table.trk td.num{text-align:center;color:var(--text3);font-size:11px}
+table.trk td.subj{font-weight:500;white-space:nowrap}
+input.in{border:1px solid var(--border2);border-radius:6px;padding:4px 6px;font-size:12px;font-family:inherit;color:var(--text);background:#fffbe6;transition:border .15s}
+input.in:focus{outline:none;border-color:var(--blue);background:#fff}
+input.inm{width:42px;text-align:center}
+input.inn{width:120px}
+td.tot{text-align:center;font-weight:500;color:var(--blue-dk);background:var(--blue-lt);font-size:12px}
+td.avc{text-align:center;color:var(--text2);font-size:12px}
+select.osel{font-size:11px;border:1px solid var(--border2);border-radius:5px;padding:3px 4px;background:#fff;color:var(--text);max-width:170px;cursor:pointer;font-family:inherit}
+select.osel:focus{outline:none;border-color:var(--blue)}
+td.st span{padding:2px 8px;border-radius:100px;font-size:11px;font-weight:500;white-space:nowrap}
+.sD{background:var(--blue-lt);color:var(--blue-dk)}
+.sS{background:var(--green-lt);color:var(--green-dk)}
+.sA{background:var(--amber-lt);color:var(--amber-dk)}
+.sB{background:#fff3cd;color:#856404}
+.sF{background:var(--red-lt);color:var(--red-dk)}
+.sN{background:var(--gray2);color:var(--gray5)}
+tr.totr td{background:var(--navy);color:rgba(255,255,255,.85);font-weight:500;border-color:rgba(255,255,255,.08)}
+tr.totr td.lbl{color:rgba(255,255,255,.4);font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+
+/* HM */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.sc{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px}
+.sc-l{font-size:11px;color:var(--text3);margin-bottom:5px}
+.sc-v{font-size:24px;font-weight:600;color:var(--text);line-height:1}
+.sc-s{font-size:11px;color:var(--text3);margin-top:3px}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:16px}
+.dc{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.dch{padding:10px 12px;background:var(--navy)}
+.dcn{font-size:13px;font-weight:500;color:#fff}
+.dcs{font-size:10px;color:rgba(255,255,255,.38);margin-top:1px}
+.dcb{padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.dcr{display:flex;justify-content:space-between;font-size:12px}
+.dcl{color:var(--text2)}.dcv{font-weight:500}
+.dbar{height:4px;background:var(--gray2);border-radius:2px;margin-top:2px}
+.dbarf{height:4px;border-radius:2px;background:var(--blue)}
+.hw{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:16px}
+.hth{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.hth h3{font-size:13px;font-weight:500;color:var(--text)}
+.fsel{padding:5px 8px;border-radius:7px;border:1px solid var(--border2);font-size:12px;font-family:inherit;color:var(--text);background:#fff;cursor:pointer}
+.ts{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.ht{width:100%;border-collapse:collapse;font-size:12px}
+table.ht th{padding:7px 10px;text-align:left;background:var(--gray);color:var(--text2);font-weight:500;border-bottom:1px solid var(--border);font-size:11px;white-space:nowrap}
+table.ht td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+table.ht tr:last-child td{border-bottom:none}
+table.ht tr:hover td{background:rgba(44,125,210,.02)}
+table.ht td.nr{text-align:right}
+table.ht td.nc{text-align:center}
+.bar-chart{display:flex;align-items:flex-end;gap:3px;min-width:480px}
+.bc{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1}
+.bl{font-size:9px;color:var(--text3)}
+.bs{display:flex;flex-direction:column;justify-content:flex-end}
+.bcw{background:var(--blue);border-radius:2px 2px 0 0;min-height:2px}
+.bhw{background:var(--green);border-radius:0 0 2px 2px;min-height:2px}
+
+/* MISC */
+.pb{padding:5px 12px;border-radius:var(--radius);border:1px solid var(--border2);background:#fff;font-size:12px;font-family:inherit;color:var(--text2);cursor:pointer;transition:background .15s}
+.pb:hover{background:var(--gray2)}
+.em{text-align:center;padding:28px;color:var(--text3);font-size:13px}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:20px;right:16px;left:16px;max-width:360px;margin:0 auto;background:var(--green);color:#fff;padding:10px 16px;border-radius:var(--radius-lg);font-size:13px;font-weight:500;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.18);text-align:center}
+.toast.err{background:var(--red)}
+.toast.show{opacity:1}
+
+/* MOBILE */
+@media(max-width:600px){
+  .t2{display:none}
+  .main{padding:10px}
+  .wlbl{display:none}
+  .ch-r{gap:5px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="logo">&#127979;</div>
+      <div>
+        <div class="t1">School Records Portal</div>
+        <div class="t2">CW &amp; HW Tracker</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="role-btn hod active" id="btn-hod" onclick="setRole('hod')"><span class="rdot"></span>HOD</button>
+      <button class="role-btn hm" id="btn-hm" onclick="setRole('hm')"><span class="rdot"></span>Headmaster</button>
+    </div>
+  </div>
+  <!-- SUBNAV -->
+  <div class="subnav" id="subnav"></div>
+  <!-- MAIN -->
+  <div class="main" id="main"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  CONFIG — paste your deployed Apps Script URL
+// ═══════════════════════════════════════════════
+var API_URL = localStorage.getItem('tracker_api_url') || "https://script.google.com/macros/s/AKfycbyeAWM-6sLQjKijrQYKcZEpBAj0ZqEb-Nk5WHPpFUMJh0hEDoQt0YooXsVlgNFmHvgP/exec";
+
+// ═══════════════════════════════════════════════
+//  SCHEMA
+// ═══════════════════════════════════════════════
+var CLASSES = {
+  'KG 1':    {dept:'Pre-School',    subjects:['Creative Arts','Practical Life & Sensorial','Literacy','French Orals','Numeracy','Penmanship','Music & Dance','Rhymes & Recitations','OWOP']},
+  'KG 2':    {dept:'Pre-School',    subjects:['Creative Arts','Practical Life & Sensorial','Literacy','French Orals','Numeracy','Penmanship','Music & Dance','Rhymes & Recitations','OWOP']},
+  'Basic 1': {dept:'Lower Primary', subjects:['English','Mathematics','Science','RME','History','Creative Arts','Twi','French','Phonics','Logical Reasoning']},
+  'Basic 2': {dept:'Lower Primary', subjects:['English','Mathematics','Science','RME','History','Creative Arts','Twi','French','Phonics','Logical Reasoning']},
+  'Basic 3': {dept:'Lower Primary', subjects:['English','Mathematics','Science','RME','History','Creative Arts','Twi','French','Phonics','Logical Reasoning']},
+  'Basic 4': {dept:'Upper Primary', subjects:['English','Mathematics','Science','RME','History','Creative Arts','Twi','French','Phonics','Logical Reasoning','Computing']},
+  'Basic 5': {dept:'Upper Primary', subjects:['English','Mathematics','Science','RME','History','Creative Arts','Twi','French','Phonics','Logical Reasoning','Computing']},
+  'Basic 6': {dept:'Upper Primary', subjects:['English','Mathematics','Science','RME','History','Creative Arts','Twi','French','Phonics','Logical Reasoning','Computing']},
+  'JHS 1':   {dept:'JHS',           subjects:['English','Mathematics','Science','RME','Social Studies','Creative Arts','Twi','French','Career Technology','Computing']},
+  'JHS 2':   {dept:'JHS',           subjects:['English','Mathematics','Science','RME','Social Studies','Creative Arts','Twi','French','Career Technology','Computing']},
+  'JHS 3':   {dept:'JHS',           subjects:['English','Mathematics','Science','RME','Social Studies','Creative Arts','Twi','French','Career Technology','Computing']}
+};
+var DEPTS = ['Pre-School','Lower Primary','Upper Primary','JHS'];
+var DEPT_LABELS = {'Pre-School':'KG 1 & KG 2','Lower Primary':'Basic 1, 2 & 3','Upper Primary':'Basic 4, 5 & 6','JHS':'JHS 1, 2 & 3'};
+var WEEKS = 16;
+var CLS_LIST = Object.keys(CLASSES);
+
+var OBS_GOOD = [
+  'All exercises marked and dated appropriately',
+  'Corrections clearly indicated and follow-up done',
+  'Teacher signatures/initials present throughout',
+  'Adequate written feedback provided in books',
+  'Classwork and homework exercises well maintained',
+  'Neat presentation standards consistently enforced',
+  'Page numbers and exercise titles properly recorded',
+  'Marked works returned promptly to learners',
+  'Evidence of remedial attention in weak areas',
+  'Good coverage of syllabus reflected in books'
+];
+var OBS_BAD = [
+  'Some exercises not marked — books left unchecked',
+  'Homework not assigned or not collected this term',
+  'Dates and titles missing in several exercises',
+  'Corrections not indicated after marking',
+  'Teacher signature/initials absent in books',
+  'Insufficient written feedback to learners',
+  'Neatness standards not maintained in books',
+  'Page/exercise numbers inconsistently recorded',
+  'Marked work not returned to learners on time',
+  'Syllabus coverage incomplete — gaps observed',
+  'No evidence of differentiated support for weak learners',
+  'Learner errors left uncorrected over multiple weeks'
+];
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+var role = 'hod';
+var activeClass = 'KG 1';
+var activeWeek = 1;
+var activeHMView = 'dashboard';
+var syncStatus = API_URL ? 'ok' : 'no-url';
+var localCache = {}; // cls -> rows, kept in memory
+
+// ═══════════════════════════════════════════════
+//  LOCAL CACHE HELPERS
+// ═══════════════════════════════════════════════
+function blankRows(cls){
+  return CLASSES[cls].subjects.map(function(s){
+    return {subject:s, teacher:'', weeks:Array.from({length:WEEKS},function(){return{cw:'',hw:''};}), obs1:'', obs2:'', obs3:''};
+  });
+}
+function getLocal(cls){
+  if(!localCache[cls]) localCache[cls] = blankRows(cls);
+  return localCache[cls];
+}
+function setLocal(cls, rows){ localCache[cls] = rows; }
+
+// ═══════════════════════════════════════════════
+//  API HELPERS
+// ═══════════════════════════════════════════════
+function apiGet(params, cb){
+  if(!API_URL) return cb(null, null);
+  var url = API_URL + '?' + Object.keys(params).map(function(k){return k+'='+encodeURIComponent(params[k]);}).join('&');
+  fetch(url)
+    .then(function(r){return r.json();})
+    .then(function(d){cb(null,d);})
+    .catch(function(e){cb(e,null);});
+}
+function apiPost(body, cb){
+  if(!API_URL) return cb(null,null);
+  fetch(API_URL, {method:'POST', body:JSON.stringify(body)})
+    .then(function(r){return r.json();})
+    .then(function(d){cb(null,d);})
+    .catch(function(e){cb(e,null);});
+}
+
+function loadClass(cls, done){
+  apiGet({action:'readClass', cls:cls}, function(err, res){
+    if(err || !res || res.status!=='ok') { done(); return; }
+    if(res.rows && res.rows.length){
+      // merge server rows with schema (subjects as keys)
+      var merged = blankRows(cls);
+      res.rows.forEach(function(sr){
+        merged.forEach(function(mr,i){
+          if(mr.subject === sr.subject){
+            merged[i] = {subject:sr.subject, teacher:sr.teacher||'', weeks:sr.weeks||blankRows(cls)[i].weeks, obs1:sr.obs1||'', obs2:sr.obs2||'', obs3:sr.obs3||''};
+          }
+        });
+      });
+      setLocal(cls, merged);
+    }
+    done();
+  });
+}
+
+function saveClass(cls, done){
+  var rows = getLocal(cls);
+  apiPost({action:'save', cls:cls, rows:rows}, function(err, res){
+    if(err || !res || res.status!=='ok'){
+      done(false); return;
+    }
+    done(true);
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  CALC & STATUS
+// ═══════════════════════════════════════════════
+function calcRow(row){
+  var tcw=0,thw=0;
+  (row.weeks||[]).forEach(function(w){tcw+=parseInt(w.cw)||0; thw+=parseInt(w.hw)||0;});
+  var grand=tcw+thw;
+  var goodC=0,badC=0;
+  [row.obs1||'',row.obs2||'',row.obs3||''].forEach(function(o){
+    if(o && OBS_GOOD.indexOf(o)>=0) goodC++;
+    else if(o && OBS_BAD.indexOf(o)>=0) badC++;
+  });
+  var raw=grand===0?0:Math.min(100,(grand/(WEEKS*2))*100);
+  var adj=Math.max(0,Math.min(100,raw+goodC*0.5-badC*0.5));
+  return {tcw:tcw,thw:thw,grand:grand,goodC:goodC,badC:badC,adj:adj};
+}
+function status(s){
+  if(s===0) return {c:'N',l:'No Data'};
+  if(s>=80) return {c:'D',l:'Distinction'};
+  if(s>=70) return {c:'S',l:'Standard'};
+  if(s>=55) return {c:'A',l:'Average'};
+  if(s>=40) return {c:'B',l:'Below Avg'};
+  return {c:'F',l:'Fail'};
+}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+
+// ═══════════════════════════════════════════════
+//  ROLE
+// ═══════════════════════════════════════════════
+function setRole(r){
+  role=r;
+  document.getElementById('btn-hod').classList.toggle('active',r==='hod');
+  document.getElementById('btn-hm').classList.toggle('active',r==='hm');
+  if(r==='hod'){activeClass='KG 1';renderSubnav();renderHOD();}
+  else{activeHMView='dashboard';renderSubnav();renderHM();}
+}
+
+// ═══════════════════════════════════════════════
+//  SUBNAV
+// ═══════════════════════════════════════════════
+var GROUPS={'Pre-School':['KG 1','KG 2'],'Lower Primary':['Basic 1','Basic 2','Basic 3'],'Upper Primary':['Basic 4','Basic 5','Basic 6'],'JHS':['JHS 1','JHS 2','JHS 3']};
+
+function renderSubnav(){
+  var nav=document.getElementById('subnav');
+  if(role==='hod'){
+    var html='';
+    var first=true;
+    Object.keys(GROUPS).forEach(function(dept){
+      if(!first) html+='<div class="snav-sep"></div>';
+      first=false;
+      html+='<span class="snav-grp">'+dept+'</span>';
+      GROUPS[dept].forEach(function(cls){
+        html+='<button class="snav-btn'+(cls===activeClass?' active':'')+'" onclick="selClass(\''+cls+'\')">'+cls+'</button>';
+      });
+    });
+    nav.innerHTML=html;
+  } else {
+    var views=[{id:'dashboard',l:'Dashboard'},{id:'detail',l:'Class Detail'},{id:'weekly',l:'Weekly Trend'}];
+    nav.innerHTML=views.map(function(v){return '<button class="snav-btn'+(v.id===activeHMView?' active':'')+'" onclick="selHM(\''+v.id+'\')">'+v.l+'</button>';}).join('');
+  }
+}
+
+function selClass(cls){
+  activeClass=cls;
+  renderSubnav();
+  // load from server then render
+  setSyncLoading();
+  loadClass(cls, function(){setSyncOk();renderHOD();});
+}
+function selHM(v){activeHMView=v;renderSubnav();renderHM();}
+
+// ═══════════════════════════════════════════════
+//  SYNC STATUS BAR
+// ═══════════════════════════════════════════════
+function setSyncLoading(){syncStatus='loading';updateSyncBar();}
+function setSyncOk(){syncStatus='ok';updateSyncBar();}
+function setSyncErr(){syncStatus='err';updateSyncBar();}
+function setSyncNoUrl(){syncStatus='no-url';updateSyncBar();}
+function updateSyncBar(){
+  var el=document.getElementById('sync-bar'); if(!el) return;
+  var dot=el.querySelector('.sync-dot');
+  var msg=el.querySelector('.sync-msg');
+  if(syncStatus==='ok'){dot.className='sync-dot dot-ok';msg.textContent='Connected to Google Sheets';}
+  else if(syncStatus==='loading'){dot.className='sync-dot dot-loading';msg.textContent='Syncing…';}
+  else if(syncStatus==='err'){dot.className='sync-dot dot-err';msg.textContent='Could not reach Google Sheets';}
+  else{dot.className='sync-dot dot-err';msg.textContent='API URL not set — data stays on this device only';}
+}
+
+// ═══════════════════════════════════════════════
+//  CONFIG BANNER
+// ═══════════════════════════════════════════════
+function configBannerHTML(){ return ''; }
+function setApiUrl(){}
+
+// ═══════════════════════════════════════════════
+//  HOD VIEW
+// ═══════════════════════════════════════════════
+function renderHOD(){
+  var cls=activeClass;
+  var info=CLASSES[cls];
+  var rows=getLocal(cls);
+  var mc=document.getElementById('main');
+
+  var wOpts='';
+  for(var i=1;i<=WEEKS;i++) wOpts+='<option value="'+i+'"'+(i===activeWeek?' selected':'')+'>Week '+i+'</option>';
+
+  function obsOpts(cur){
+    var o='<option value="">&#8212; Select &#8212;</option>';
+    o+='<optgroup label="&#10003; Good observations">';
+    OBS_GOOD.forEach(function(op){o+='<option value="'+esc(op)+'"'+(cur===op?' selected':'')+'>'+op+'</option>';});
+    o+='</optgroup><optgroup label="&#10007; Needs attention">';
+    OBS_BAD.forEach(function(op){o+='<option value="'+esc(op)+'"'+(cur===op?' selected':'')+'>'+op+'</option>';});
+    o+='</optgroup>';
+    return o;
+  }
+
+  var trows='';
+  rows.forEach(function(row,i){
+    var t=calcRow(row);
+    var st=status(t.adj);
+    var w=row.weeks[activeWeek-1]||{cw:'',hw:''};
+    trows+='<tr>'+
+      '<td class="num">'+(i+1)+'</td>'+
+      '<td><input class="in inn" type="text" value="'+esc(row.teacher)+'" placeholder="Teacher name" oninput="updT('+i+',this.value)"></td>'+
+      '<td class="subj">'+row.subject+'</td>'+
+      '<td class="c"><input class="in inm" type="number" min="0" value="'+(w.cw||'')+'" oninput="updW('+i+','+(activeWeek-1)+',\'cw\',this.value)"></td>'+
+      '<td class="c"><input class="in inm" type="number" min="0" value="'+(w.hw||'')+'" oninput="updW('+i+','+(activeWeek-1)+',\'hw\',this.value)"></td>'+
+      '<td class="tot" id="tcw_'+i+'">'+t.tcw+'</td>'+
+      '<td class="tot" id="thw_'+i+'">'+t.thw+'</td>'+
+      '<td class="tot" id="tgr_'+i+'">'+t.grand+'</td>'+
+      '<td class="avc" id="tav_'+i+'">'+(t.grand?((t.grand/WEEKS).toFixed(1)):'0')+'</td>'+
+      '<td><select class="osel" onchange="updO('+i+',1,this.value)">'+obsOpts(row.obs1||'')+'</select></td>'+
+      '<td><select class="osel" onchange="updO('+i+',2,this.value)">'+obsOpts(row.obs2||'')+'</select></td>'+
+      '<td><select class="osel" onchange="updO('+i+',3,this.value)">'+obsOpts(row.obs3||'')+'</select></td>'+
+      '<td class="c" id="tgd_'+i+'">'+t.goodC+'</td>'+
+      '<td class="c" id="tbd_'+i+'">'+t.badC+'</td>'+
+      '<td class="avc" id="tad_'+i+'">'+t.adj.toFixed(1)+'</td>'+
+      '<td class="st" id="tst_'+i+'"><span class="s'+st.c+'">'+st.l+'</span></td>'+
+    '</tr>';
+  });
+
+  var ctcw=0,cthw=0;
+  rows.forEach(function(r){var t=calcRow(r);ctcw+=t.tcw;cthw+=t.thw;});
+
+  mc.innerHTML=
+    configBannerHTML()+
+    '<div class="sync-bar" id="sync-bar"><div class="sync-dot"></div><span class="sync-msg"></span>'+
+    '<button class="sync-btn" onclick="pullFromSheets()">&#8635; Pull from Sheets</button></div>'+
+    '<div class="ph">'+
+      '<div><div class="pt">'+cls+' — CW &amp; HW Tracker</div>'+
+      '<div class="ps">'+info.dept+' &nbsp;|&nbsp; '+info.subjects.length+' subjects &nbsp;|&nbsp; 16-week term</div></div>'+
+    '</div>'+
+    '<div class="status-bar">'+
+      '<span style="font-weight:500;color:var(--text2);font-size:11px">Status:</span>'+
+      '<span class="spill sp-d">&#8805;80 Distinction</span>'+
+      '<span class="spill sp-s">70&#8211;79 Standard</span>'+
+      '<span class="spill sp-a">55&#8211;69 Average</span>'+
+      '<span class="spill sp-b">40&#8211;54 Below Avg</span>'+
+      '<span class="spill sp-f">&lt;40 Fail</span>'+
+    '</div>'+
+    '<div class="tc">'+
+      '<div class="ch">'+
+        '<div class="ch-l"><div class="cc">'+cls+' — Week '+activeWeek+' entry</div><div class="cd">'+info.dept+'</div></div>'+
+        '<div class="ch-r">'+
+          '<span class="wlbl">Week:</span>'+
+          '<select class="wsel" onchange="setWeek(this.value)">'+wOpts+'</select>'+
+          '<button class="save-btn" id="save-btn" onclick="doSave()">&#10003; Save to Sheets</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="tw">'+
+        '<table class="trk">'+
+          '<thead>'+
+            '<tr><th>#</th><th class="tl" style="min-width:120px">Teacher</th><th class="tl">Subject</th>'+
+            '<th colspan="2">Week '+activeWeek+'</th>'+
+            '<th>Total CW</th><th>Total HW</th><th>Grand</th><th>Avg/Wk</th>'+
+            '<th>Obs 1</th><th>Obs 2</th><th>Obs 3</th>'+
+            '<th>&#10003;</th><th>&#10007;</th><th>Score</th><th>Status</th></tr>'+
+            '<tr><th></th><th></th><th></th><th>CW</th><th>HW</th>'+
+            '<th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th></tr>'+
+          '</thead>'+
+          '<tbody>'+trows+'</tbody>'+
+          '<tfoot><tr class="totr">'+
+            '<td colspan="5" class="lbl">Class totals</td>'+
+            '<td class="c" id="cls_cw">'+ctcw+'</td>'+
+            '<td class="c" id="cls_hw">'+cthw+'</td>'+
+            '<td class="c" id="cls_gr">'+(ctcw+cthw)+'</td>'+
+            '<td colspan="8"></td>'+
+          '</tr></tfoot>'+
+        '</table>'+
+      '</div>'+
+    '</div>';
+
+  updateSyncBar();
+}
+
+function setWeek(w){activeWeek=parseInt(w);renderHOD();}
+
+// live update helpers — work on in-memory cache
+function updT(i,val){
+  var rows=getLocal(activeClass); rows[i].teacher=val;
+}
+function updW(i,wi,f,val){
+  var rows=getLocal(activeClass);
+  if(!rows[i].weeks[wi]) rows[i].weeks[wi]={cw:'',hw:''};
+  rows[i].weeks[wi][f]=val;
+  refreshRow(i);
+}
+function updO(i,slot,val){
+  var rows=getLocal(activeClass);
+  if(slot===1) rows[i].obs1=val;
+  else if(slot===2) rows[i].obs2=val;
+  else rows[i].obs3=val;
+  refreshRow(i);
+}
+function refreshRow(i){
+  var rows=getLocal(activeClass);
+  var row=rows[i]; if(!row) return;
+  var t=calcRow(row); var st=status(t.adj);
+  function s(id,v){var el=document.getElementById(id);if(el)el.innerHTML=v;}
+  s('tcw_'+i,t.tcw);s('thw_'+i,t.thw);s('tgr_'+i,t.grand);
+  s('tav_'+i,t.grand?(t.grand/WEEKS).toFixed(1):'0');
+  s('tgd_'+i,t.goodC);s('tbd_'+i,t.badC);s('tad_'+i,t.adj.toFixed(1));
+  s('tst_'+i,'<span class="s'+st.c+'">'+st.l+'</span>');
+  var ctcw=0,cthw=0;
+  rows.forEach(function(r){var t2=calcRow(r);ctcw+=t2.tcw;cthw+=t2.thw;});
+  s('cls_cw',ctcw);s('cls_hw',cthw);s('cls_gr',ctcw+cthw);
+}
+
+function doSave(){
+  if(!API_URL){showToast('Set the API URL first to save to Google Sheets','err');return;}
+  var btn=document.getElementById('save-btn');
+  if(btn){btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Saving…';}
+  setSyncLoading();
+  saveClass(activeClass, function(ok){
+    if(btn){btn.disabled=false;btn.innerHTML='&#10003; Save to Sheets';}
+    if(ok){setSyncOk();showToast('Saved '+activeClass+' to Google Sheets &#10003;');}
+    else{setSyncErr();showToast('Save failed — check your API URL','err');}
+  });
+}
+
+function pullFromSheets(){
+  if(!API_URL){showToast('Set the API URL first','err');return;}
+  setSyncLoading();
+  loadClass(activeClass, function(){setSyncOk();renderHOD();showToast('Loaded latest data from Sheets');});
+}
+
+// ═══════════════════════════════════════════════
+//  HEADMASTER VIEWS
+// ═══════════════════════════════════════════════
+function renderHM(){
+  if(activeHMView==='dashboard') renderDash();
+  else if(activeHMView==='detail') renderDetail();
+  else renderWeekly();
+}
+
+function fetchAllAndRender(renderFn){
+  if(!API_URL){renderFn();return;}
+  setSyncLoading();
+  apiGet({action:'read'}, function(err,res){
+    if(!err&&res&&res.status==='ok'&&res.data){
+      Object.keys(res.data).forEach(function(cls){
+        if(CLASSES[cls]){
+          var merged=blankRows(cls);
+          (res.data[cls]||[]).forEach(function(sr){
+            merged.forEach(function(mr,i){if(mr.subject===sr.subject) merged[i]=Object.assign({},sr);});
+          });
+          setLocal(cls,merged);
+        }
+      });
+      setSyncOk();
+    } else { setSyncErr(); }
+    renderFn();
+  });
+}
+
+function renderDash(){
+  var mc=document.getElementById('main');
+  mc.innerHTML='<div class="ph"><div><div class="pt">Loading…</div></div></div>';
+  fetchAllAndRender(function(){
+    var totCW=0,totHW=0,actC=0;
+    var ds={};
+    DEPTS.forEach(function(d){ds[d]={cw:0,hw:0,grand:0};});
+    CLS_LIST.forEach(function(cls){
+      var rows=getLocal(cls); var info=CLASSES[cls];
+      var cw=0,hw=0;
+      rows.forEach(function(r){var t=calcRow(r);cw+=t.tcw;hw+=t.thw;});
+      ds[info.dept].cw+=cw;ds[info.dept].hw+=hw;ds[info.dept].grand+=cw+hw;
+      totCW+=cw;totHW+=hw;if(cw+hw>0)actC++;
+    });
+    var maxG=Math.max(1,Math.max.apply(null,DEPTS.map(function(d){return ds[d].grand;})));
+    var dCards='';
+    DEPTS.forEach(function(dept){
+      var dd=ds[dept];
+      var pct=Math.round((dd.grand/maxG)*100);
+      dCards+='<div class="dc"><div class="dch"><div class="dcn">'+dept+'</div><div class="dcs">'+DEPT_LABELS[dept]+'</div></div>'+
+        '<div class="dcb">'+
+          '<div class="dcr"><span class="dcl">Classwork</span><span class="dcv">'+dd.cw+'</span></div>'+
+          '<div class="dcr"><span class="dcl">Homework</span><span class="dcv">'+dd.hw+'</span></div>'+
+          '<div class="dcr"><span class="dcl">Grand total</span><span class="dcv" style="color:var(--blue)">'+dd.grand+'</span></div>'+
+          '<div class="dbar"><div class="dbarf" style="width:'+pct+'%"></div></div>'+
+        '</div></div>';
+    });
+    var trows='';
+    CLS_LIST.forEach(function(cls){
+      var rows=getLocal(cls);var info=CLASSES[cls];
+      var cw=0,hw=0;rows.forEach(function(r){var t=calcRow(r);cw+=t.tcw;hw+=t.thw;});
+      var grand=cw+hw;
+      trows+='<tr><td>'+info.dept+'</td><td style="font-weight:500">'+cls+'</td>'+
+        '<td class="nc">'+info.subjects.length+'</td>'+
+        '<td class="nr">'+cw+'</td><td class="nr">'+hw+'</td>'+
+        '<td class="nr" style="font-weight:500;color:var(--blue)">'+grand+'</td>'+
+        '<td class="nc" style="font-size:12px;color:'+(grand?'var(--green)':'var(--text3)')+'">'+
+          (grand?'&#10003; Active':'&#8987; Awaiting')+'</td></tr>';
+    });
+    mc.innerHTML=
+      '<div class="ph">'+
+        '<div><div class="pt">Headmaster Dashboard</div><div class="ps">All departments — live from Google Sheets</div></div>'+
+        '<button class="pb" onclick="renderDash()">&#8635; Refresh</button>'+
+      '</div>'+
+      '<div class="sync-bar" id="sync-bar"><div class="sync-dot"></div><span class="sync-msg"></span></div>'+
+      '<div class="stats-row">'+
+        '<div class="sc"><div class="sc-l">Total classwork</div><div class="sc-v">'+totCW+'</div><div class="sc-s">All classes</div></div>'+
+        '<div class="sc"><div class="sc-l">Total homework</div><div class="sc-v">'+totHW+'</div><div class="sc-s">All classes</div></div>'+
+        '<div class="sc"><div class="sc-l">Grand total</div><div class="sc-v" style="color:var(--blue)">'+(totCW+totHW)+'</div><div class="sc-s">CW + HW</div></div>'+
+        '<div class="sc"><div class="sc-l">Active classes</div><div class="sc-v">'+actC+'/'+CLS_LIST.length+'</div><div class="sc-s">Data entered</div></div>'+
+      '</div>'+
+      '<div class="dg">'+dCards+'</div>'+
+      '<div class="hw"><div class="hth"><h3>Class-by-class breakdown</h3></div>'+
+        '<div class="ts"><table class="ht">'+
+          '<thead><tr><th>Dept</th><th>Class</th><th>Subjects</th><th>Total CW</th><th>Total HW</th><th>Grand</th><th>Status</th></tr></thead>'+
+          '<tbody>'+trows+'</tbody>'+
+        '</table></div></div>';
+    updateSyncBar();
+  });
+}
+
+function renderDetail(){
+  var mc=document.getElementById('main');
+  mc.innerHTML='<div class="ph"><div><div class="pt">Loading…</div></div></div>';
+  fetchAllAndRender(function(){
+    function buildRows(dept){
+      var html='';
+      CLS_LIST.forEach(function(cls){
+        if(dept!=='All'&&CLASSES[cls].dept!==dept) return;
+        getLocal(cls).forEach(function(row){
+          var t=calcRow(row); var st=status(t.adj);
+          html+='<tr>'+
+            '<td style="font-weight:500">'+cls+'</td>'+
+            '<td>'+(row.teacher||'&#8212;')+'</td>'+
+            '<td>'+row.subject+'</td>'+
+            '<td class="nr">'+t.tcw+'</td>'+
+            '<td class="nr">'+t.thw+'</td>'+
+            '<td class="nr" style="font-weight:500;color:var(--blue)">'+t.grand+'</td>'+
+            '<td class="nr">'+(t.grand?(t.grand/WEEKS).toFixed(1):'0')+'</td>'+
+            '<td class="nr">'+t.goodC+'</td>'+
+            '<td class="nr">'+t.badC+'</td>'+
+            '<td class="nr">'+t.adj.toFixed(1)+'</td>'+
+            '<td class="nc"><span class="s'+st.c+'">'+st.l+'</span></td>'+
+          '</tr>';
+        });
+      });
+      return html||'<tr><td colspan="11" class="em">No data entered yet</td></tr>';
+    }
+    mc.innerHTML=
+      '<div class="ph"><div><div class="pt">Detailed Class Records</div><div class="ps">All teachers &amp; subjects — live data</div></div></div>'+
+      '<div class="sync-bar" id="sync-bar"><div class="sync-dot"></div><span class="sync-msg"></span></div>'+
+      '<div class="hw"><div class="hth"><h3>Subject-level detail</h3>'+
+        '<select class="fsel" onchange="document.getElementById(\'db\').innerHTML=window._bRows(this.value)">'+
+          '<option value="All">All departments</option>'+
+          DEPTS.map(function(d){return '<option value="'+d+'">'+d+'</option>';}).join('')+
+        '</select></div>'+
+        '<div class="ts"><table class="ht">'+
+          '<thead><tr><th>Class</th><th>Teacher</th><th>Subject</th><th>Total CW</th><th>Total HW</th><th>Grand</th><th>Avg/Wk</th><th>&#10003;</th><th>&#10007;</th><th>Score</th><th>Status</th></tr></thead>'+
+          '<tbody id="db">'+buildRows('All')+'</tbody>'+
+        '</table></div></div>';
+    window._bRows=buildRows;
+    updateSyncBar();
+  });
+}
+
+function renderWeekly(){
+  var mc=document.getElementById('main');
+  mc.innerHTML='<div class="ph"><div><div class="pt">Loading…</div></div></div>';
+  fetchAllAndRender(function(){
+    var wcw=new Array(WEEKS).fill(0),whw=new Array(WEEKS).fill(0);
+    CLS_LIST.forEach(function(cls){
+      getLocal(cls).forEach(function(row){
+        (row.weeks||[]).forEach(function(w,wi){wcw[wi]+=parseInt(w.cw)||0;whw[wi]+=parseInt(w.hw)||0;});
+      });
+    });
+    var maxV=Math.max(1,Math.max.apply(null,wcw.map(function(v,i){return v+whw[i];})));
+    var BH=130;
+    var bars='';
+    for(var i=0;i<WEEKS;i++){
+      var tot=wcw[i]+whw[i];
+      var ch=tot?Math.max(3,Math.round((wcw[i]/maxV)*BH)):3;
+      var hh=tot?Math.max(3,Math.round((whw[i]/maxV)*BH)):3;
+      bars+='<div class="bc"><div class="bl">'+(tot||'')+'</div>'+
+        '<div class="bs" style="height:'+BH+'px">'+
+          '<div class="bcw" style="height:'+ch+'px;width:100%"></div>'+
+          '<div class="bhw" style="height:'+hh+'px;width:100%"></div>'+
+        '</div><div class="bl">W'+(i+1)+'</div></div>';
+    }
+    var trows='';
+    for(var j=0;j<WEEKS;j++) trows+='<tr><td>Week '+(j+1)+'</td><td class="nr">'+wcw[j]+'</td><td class="nr">'+whw[j]+'</td><td class="nr" style="font-weight:500;color:var(--blue)">'+(wcw[j]+whw[j])+'</td></tr>';
+    mc.innerHTML=
+      '<div class="ph"><div><div class="pt">Weekly Trend</div><div class="ps">School-wide CW &amp; HW per week</div></div></div>'+
+      '<div class="sync-bar" id="sync-bar"><div class="sync-dot"></div><span class="sync-msg"></span></div>'+
+      '<div class="hw" style="margin-bottom:14px"><div class="hth"><h3>Exercises per week</h3>'+
+        '<div style="display:flex;gap:10px;font-size:11px;color:var(--text3)">'+
+          '<span><span style="display:inline-block;width:10px;height:10px;background:var(--blue);border-radius:2px;margin-right:3px"></span>CW</span>'+
+          '<span><span style="display:inline-block;width:10px;height:10px;background:var(--green);border-radius:2px;margin-right:3px"></span>HW</span>'+
+        '</div></div>'+
+        '<div style="padding:16px;overflow-x:auto"><div class="bar-chart">'+bars+'</div></div></div>'+
+      '<div class="hw"><div class="hth"><h3>Weekly data table</h3></div>'+
+        '<div class="ts"><table class="ht"><thead><tr><th>Week</th><th>CW</th><th>HW</th><th>Total</th></tr></thead><tbody>'+trows+'</tbody></table></div></div>';
+    updateSyncBar();
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════
+function showToast(msg,type){
+  var t=document.getElementById('toast');
+  t.innerHTML=msg;
+  t.className='toast'+(type==='err'?' err':'');
+  void t.offsetWidth;
+  t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2400);
+}
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+renderSubnav();
+// pre-load active class from server
+if(API_URL){setSyncLoading();loadClass(activeClass,function(){setSyncOk();renderHOD();});}
+else{renderHOD();}
+</script>
+</body>
+</html>
